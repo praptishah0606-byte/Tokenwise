@@ -19,6 +19,8 @@ The project is developed as a take-home assignment for Meterline.
 - Cost breakdown and annual savings estimation.
 - Automated cost engine tests.
 
+*Note: Features and integrations are being developed and verified.*
+
 ## Supported Providers
 
 - OpenAI
@@ -85,8 +87,8 @@ TokenWise/
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_PUBLIC_GITHUB_REPOSITORY_URL
-cd TokenWise
+git clone https://github.com/praptishah0606-byte/Tokenwise.git
+cd Tokenwise
 ```
 
 ### 2. Start the Frontend
@@ -123,41 +125,49 @@ From the frontend directory:
 npm test
 ```
 
-Current verified result: 8 cost engine tests passing.
+**Current verified result:** 8 cost engine tests passing.
+
+### 5. Run the Production Build
+
+From the frontend directory:
+
+```bash
+npm run build
+```
 
 ## Environment Variables
 
 Create environment files according to the backend and frontend configuration.
 
-Example backend environment variables:
+Example backend environment variable:
 
 ```env
 PORT=5000
 ```
 
-Add other variables only when the corresponding integrations are implemented. Never commit API keys or secrets to GitHub.
+Add other variables only when the corresponding integrations are implemented.
+
+Never commit API keys, passwords, or secrets to GitHub.
 
 ## Screenshots
 
-Add at least three actual screenshots of the working application here.
+Actual application screenshots will be added here after capturing the working application.
 
-1. **Workload Input:** `![Workload Input](screenshots/workload-input.png)`
-2. **Optimization Results:** `![Optimization Results](screenshots/optimization-results.png)`
-3. **Cost Breakdown:** `![Cost Breakdown](screenshots/cost-breakdown.png)`
+Planned screenshots:
 
-Replace these example paths with your actual screenshots before submission.
+1. Workload Input
+2. Optimization Results
+3. Cost Breakdown
 
 ## Demo Video
 
-Add a link to the project demonstration video:
-
-`[Watch TokenWise Demo](YOUR_DEMO_VIDEO_URL)`
+The project demonstration video will be added here after recording.
 
 ## Technical Decisions
 
 1. **React + TypeScript:** Chosen to build a component-based interface with type safety.
 2. **Node.js + Express:** Chosen for a lightweight JavaScript backend and API integration.
-3. **Vitest:** Chosen for testing cost calculation logic efficiently.
+3. **Vitest:** Chosen to test cost calculation logic efficiently.
 4. **Separate Frontend and Backend:** Keeps UI responsibilities separate from server-side operations.
 5. **Modular Cost Engine:** Makes individual optimization calculations easier to maintain and test.
 
@@ -178,13 +188,15 @@ Add a link to the project demonstration video:
 
 ## Deployment
 
-**Live Application:** Add your deployed application URL here.
+**Live Application:** Pending deployment.
 
-**Public GitHub Repository:** Add your public repository URL here.
+**Public GitHub Repository:**
+
+https://github.com/praptishah0606-byte/Tokenwise
 
 ## Project Status
 
-Development in progress. Features and integrations will be updated as they are implemented and tested.
+Development in progress. Features, integrations, testing, and deployment will be updated as they are implemented and verified.
 
 ## Pricing Disclaimer
 
@@ -193,3 +205,4 @@ Cost estimates depend on configured model prices, token usage, caching eligibili
 ## Author
 
 Developed as a Meterline LLM Cost Optimizer take-home project.
+
