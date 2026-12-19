@@ -58,6 +58,10 @@ TokenWise/
 ├── backend/
 │   ├── server.js
 │   └── package.json
+├── screenshots/
+│   ├── landing-page.png
+│   ├── workload-page.png
+│   └── optimization-result.png
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
@@ -101,7 +105,7 @@ npm run dev
 
 Frontend URL:
 
-`http://localhost:5173`
+http://localhost:5173
 
 ### 3. Start the Backend
 
@@ -115,7 +119,7 @@ npm run dev
 
 Backend URL:
 
-`http://localhost:5000`
+http://localhost:5000
 
 ### 4. Run Automated Tests
 
@@ -152,14 +156,16 @@ Never commit API keys, passwords, or secrets to GitHub.
 ## Screenshots
 
 ### 1. Landing Page
-![TokenWise Landing Page](screenshots/landing-page.png)
+
+![TokenWise Landing Page](./screenshots/landing-page.png)
 
 ### 2. Workload Input
-![TokenWise Workload Input](screenshots/workload-input.png)
+
+![TokenWise Workload Input](./screenshots/workload-page.png)
 
 ### 3. Optimization Results
-![TokenWise Optimization Results](screenshots/optimization-results.png)
 
+![TokenWise Optimization Results](./screenshots/optimization-result.png)
 
 ## Demo Video
 
@@ -207,4 +213,3 @@ Cost estimates depend on configured model prices, token usage, caching eligibili
 ## Author
 
 Developed as a Meterline LLM Cost Optimizer take-home project.
-
