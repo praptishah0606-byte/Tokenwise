@@ -151,13 +151,15 @@ Never commit API keys, passwords, or secrets to GitHub.
 
 ## Screenshots
 
-Actual application screenshots will be added here after capturing the working application.
+### 1. Landing Page
+![TokenWise Landing Page](screenshots/landing-page.png)
 
-Planned screenshots:
+### 2. Workload Input
+![TokenWise Workload Input](screenshots/workload-input.png)
 
-1. Workload Input
-2. Optimization Results
-3. Cost Breakdown
+### 3. Optimization Results
+![TokenWise Optimization Results](screenshots/optimization-results.png)
+
 
 ## Demo Video
 
