@@ -17,18 +17,6 @@ interface Props {
   onApply: (data: WorkloadData) => void
 }
 
-const emptyData: WorkloadData = {
-  provider: '',
-  model: '',
-  monthlyRequests: '',
-  inputTokens: '',
-  outputTokens: '',
-  task: '',
-  quality: '',
-  cacheShare: '',
-  batchShare: '',
-}
-
 const fields: { key: keyof WorkloadData; label: string }[] = [
   { key: 'provider', label: 'AI Provider' },
   { key: 'model', label: 'AI Model' },
