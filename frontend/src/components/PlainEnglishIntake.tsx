@@ -11,6 +11,7 @@ interface WorkloadData {
   quality: string
   cacheShare: string
   batchShare: string
+  routingShare: string
 }
 
 interface Props {
@@ -27,6 +28,7 @@ const fields: { key: keyof WorkloadData; label: string }[] = [
   { key: 'quality', label: 'Quality Requirement' },
   { key: 'cacheShare', label: 'Repeated-Prefix Share (%)' },
   { key: 'batchShare', label: 'Batch-Eligible Share (%)' },
+  { key: 'routingShare', label: 'Smart Routing Share (%)' },
 ]
 
 export default function PlainEnglishIntake({ onApply }: Props) {
@@ -75,6 +77,7 @@ export default function PlainEnglishIntake({ onApply }: Props) {
         quality: data.quality ?? '',
         cacheShare: String(data.cacheShare ?? ''),
         batchShare: String(data.batchShare ?? ''),
+        routingShare: String(data.routingShare ?? ''),
       })
     } catch (err) {
       setError(

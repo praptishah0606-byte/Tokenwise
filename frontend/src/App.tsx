@@ -14,6 +14,7 @@ interface AIWorkloadData {
   quality: string
   cacheShare: string
   batchShare: string
+  routingShare: string
 }
 
 const features = [
@@ -247,7 +248,6 @@ function App() {
           </div>
         </section>
 
-        {/* WORKLOAD OPTIMIZER */}
         <section id="optimizer">
           <PlainEnglishIntake
             onApply={(data) => {

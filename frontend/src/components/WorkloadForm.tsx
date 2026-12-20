@@ -8,6 +8,7 @@ export type ModelPricing = {
   output: number | null
   cachedInput: number | null
   batchDiscount: number
+  tier: 'frontier' | 'balanced' | 'efficient'
 }
 
 type AIWorkloadData = {
@@ -20,6 +21,7 @@ type AIWorkloadData = {
   quality: string
   cacheShare: string
   batchShare: string
+  routingShare: string
 }
 
 export type Workload = {
@@ -41,6 +43,7 @@ type ModelOption = {
   provider: string
   model: string
   monthlyCost: number
+  tier: ModelPricing['tier']
 }
 
 type Calculation = {
@@ -64,37 +67,37 @@ type Calculation = {
 
 export const pricingCatalog: Record<string, ModelPricing[]> = {
   OpenAI: [
-    { name: 'GPT-6.3 Astra', input: 8, output: 40, cachedInput: 0.4, batchDiscount: 0.5 },
-    { name: 'GPT-6.2 Sol', input: 2, output: 10, cachedInput: 0.1, batchDiscount: 0.5 },
-    { name: 'GPT-6.1 Terra', input: 1, output: 5, cachedInput: 0.05, batchDiscount: 0.5 },
+    { name: 'GPT-6.3 Astra', input: 8, output: 40, cachedInput: 0.4, batchDiscount: 0.5, tier: 'frontier' },
+    { name: 'GPT-6.2 Sol', input: 2, output: 10, cachedInput: 0.1, batchDiscount: 0.5, tier: 'balanced' },
+    { name: 'GPT-6.1 Terra', input: 1, output: 5, cachedInput: 0.05, batchDiscount: 0.5, tier: 'balanced' },
+    { name: 'GPT-6 Luna', input: 0.1, output: 0.5, cachedInput: 0.01, batchDiscount: 0.5, tier: 'efficient' },
   ],
   Anthropic: [
-    { name: 'Claude Fable 5.2', input: 8, output: 40, cachedInput: 0.2, batchDiscount: 0.5 },
-    { name: 'Claude Opus 5.5', input: 4, output: 20, cachedInput: 0.2, batchDiscount: 0.5 },
-    { name: 'Claude Sonnet 5.5', input: 2, output: 10, cachedInput: 0.1, batchDiscount: 0.5 },
-    { name: 'Claude Haiku 5.5', input: 0.1, output: 0.5, cachedInput: 0.01, batchDiscount: 0.5 },
+    { name: 'Claude Fable 5.2', input: 8, output: 40, cachedInput: 0.2, batchDiscount: 0.5, tier: 'frontier' },
+    { name: 'Claude Opus 5.5', input: 4, output: 20, cachedInput: 0.2, batchDiscount: 0.5, tier: 'frontier' },
+    { name: 'Claude Sonnet 5.5', input: 2, output: 10, cachedInput: 0.1, batchDiscount: 0.5, tier: 'balanced' },
+    { name: 'Claude Haiku 5.5', input: 0.1, output: 0.5, cachedInput: 0.01, batchDiscount: 0.5, tier: 'efficient' },
   ],
   'Google Gemini': [
-    { name: 'Gemini 3.1 Pro Preview', input: 2, output: 12, cachedInput: 0.2, batchDiscount: 0.5 },
-    { name: 'Gemini 3.8 Flash', input: 0.75, output: 3.75, cachedInput: 0.075, batchDiscount: 0.5 },
-    { name: 'Gemini 3.5 Flash-Lite', input: 0.3, output: 2.5, cachedInput: 0.03, batchDiscount: 0.5 },
+    { name: 'Gemini 3.1 Pro Preview', input: 2, output: 12, cachedInput: 0.2, batchDiscount: 0.5, tier: 'frontier' },
+    { name: 'Gemini 3.8 Flash', input: 0.75, output: 3.75, cachedInput: 0.075, batchDiscount: 0.5, tier: 'balanced' },
   ],
   Mistral: [
-    { name: 'Mistral Large 4', input: 0.7, output: 2.1, cachedInput: 0.07, batchDiscount: 0 },
-    { name: 'Mistral Small 4', input: 0.15, output: 0.6, cachedInput: 0.015, batchDiscount: 0 },
-    { name: 'Ministral 3 8B', input: 0.15, output: 0.15, cachedInput: 0.015, batchDiscount: 0 },
+    { name: 'Mistral Large 4', input: 0.7, output: 2.1, cachedInput: 0.07, batchDiscount: 0, tier: 'frontier' },
+    { name: 'Mistral Small 4', input: 0.15, output: 0.6, cachedInput: null, batchDiscount: 0, tier: 'balanced' },
+    { name: 'Ministral 3 8B', input: 0.15, output: 0.15, cachedInput: null, batchDiscount: 0, tier: 'efficient' },
   ],
   DeepSeek: [
-    { name: 'DeepSeek V4 Pro', input: 1.32, output: 3.96, cachedInput: 0.044, batchDiscount: 0 },
-    { name: 'DeepSeek V4.1 Flash', input: 0.3, output: 1.2, cachedInput: 0.006, batchDiscount: 0 },
+    { name: 'DeepSeek V4 Pro', input: 1.32, output: 3.96, cachedInput: 0.044, batchDiscount: 0, tier: 'frontier' },
+    { name: 'DeepSeek V4.1 Flash', input: 0.3, output: 1.2, cachedInput: 0.006, batchDiscount: 0, tier: 'balanced' },
   ],
   'Hosted Open-Weight': [
-    { name: 'GPT-OSS 120B (Groq)', input: 0.33, output: 0.71, cachedInput: null, batchDiscount: 0 },
-    { name: 'Llama 3.3 70B (Groq)', input: null, output: null, cachedInput: null, batchDiscount: 0 },
-    { name: 'Llama 3.1 8B (Groq)', input: null, output: null, cachedInput: null, batchDiscount: 0 },
+    { name: 'GPT-OSS 120B (Groq)', input: 0.33, output: 0.71, cachedInput: 0.17, batchDiscount: 0, tier: 'balanced' },
+    { name: 'GPT-OSS 20B (Groq)', input: 0.17, output: 0.36, cachedInput: null, batchDiscount: 0, tier: 'efficient' },
+    { name: 'Llama 3.3 70B (Groq)', input: null, output: null, cachedInput: null, batchDiscount: 0, tier: 'balanced' },
+    { name: 'Llama 3.1 8B (Groq)', input: null, output: null, cachedInput: null, batchDiscount: 0, tier: 'efficient' },
   ],
 }
-
 
 const providers = Object.keys(pricingCatalog)
 const STORAGE_KEY = 'tokenwise-workloads'
@@ -117,7 +120,7 @@ const QUALITY_OPTIONS = [
 const createWorkload = (id: number): Workload => ({
   id,
   provider: 'OpenAI',
-  model: pricingCatalog.OpenAI[0].name,
+  model: 'GPT-6.3 Astra',
   requests: '10000',
   inputTokens: '1000',
   outputTokens: '500',
@@ -146,11 +149,19 @@ function normalizeQuality(value: string): string {
   return 'good_enough'
 }
 
+function isTierAllowed(quality: string, tier: ModelPricing['tier']): boolean {
+  if (quality === 'must_stay_frontier') return tier === 'frontier'
+  if (quality === 'good_enough') return tier === 'frontier' || tier === 'balanced'
+  return true
+}
+
 function loadSavedWorkloads(): Workload[] {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
+
     if (saved) {
       const parsed: unknown = JSON.parse(saved)
+
       if (Array.isArray(parsed) && parsed.length > 0) {
         const validItems = parsed.filter(
           (item): item is Workload =>
@@ -171,13 +182,16 @@ function loadSavedWorkloads(): Workload[] {
         if (validItems.length > 0) {
           return validItems.map(item => {
             const provider = pricingCatalog[item.provider] ? item.provider : 'OpenAI'
-            const availableModels = pricingCatalog[provider]
-            const modelExists = availableModels.some(model => model.name === item.model)
+            const models = pricingCatalog[provider]
+            const modelExists = models.some(model => model.name === item.model)
+            const fallbackModel = models.find(
+              model => model.input !== null && model.output !== null,
+            )
 
             return {
               ...item,
               provider,
-              model: modelExists ? item.model : availableModels[0].name,
+              model: modelExists ? item.model : fallbackModel?.name ?? '',
               task: normalizeTask(item.task),
               quality: normalizeQuality(item.quality),
               routingShare: typeof item.routingShare === 'string' ? item.routingShare : '30',
@@ -188,7 +202,7 @@ function loadSavedWorkloads(): Workload[] {
       }
     }
   } catch {
-    // Use default workload if saved data cannot be read.
+    // Use default workload.
   }
 
   return [createWorkload(1)]
@@ -200,44 +214,93 @@ function formatCurrency(value: number): string {
     currency: 'USD',
     minimumFractionDigits: 2,
     maximumFractionDigits: 4,
-  }).format(value)
+  }).format(Number.isFinite(value) ? value : 0)
 }
 
-// Calculates one model's monthly cost after cache and batch discounts.
-export function calculateModelCost(workload: Workload, model: ModelPricing): number | null {
-  if (model.input === null || model.output === null) return null
+function getWorkloadNumbers(workload: Workload) {
+  return {
+    requests: Number(workload.requests),
+    inputTokens: Number(workload.inputTokens),
+    outputTokens: Number(workload.outputTokens),
+    cacheShare: Number(workload.cacheShare) / 100,
+    batchShare: Number(workload.batchShare) / 100,
+  }
+}
 
-  const requests = Number(workload.requests)
-  const inputTokens = Number(workload.inputTokens)
-  const outputTokens = Number(workload.outputTokens)
-  const cacheShare = Number(workload.cacheShare) / 100
-  const batchShare = Number(workload.batchShare) / 100
+export function calculateModelCost(
+  workload: Workload,
+  model: ModelPricing,
+): number | null {
+  if (
+    model.input === null ||
+    model.output === null ||
+    model.input <= 0 ||
+    model.output < 0
+  ) {
+    return null
+  }
+
+  const {
+    requests,
+    inputTokens,
+    outputTokens,
+    cacheShare,
+    batchShare,
+  } = getWorkloadNumbers(workload)
+
+  const values = [requests, inputTokens, outputTokens, cacheShare, batchShare]
+
+  if (!values.every(Number.isFinite)) return null
+
+  if (
+    requests < 0 ||
+    inputTokens < 0 ||
+    outputTokens < 0 ||
+    cacheShare < 0 ||
+    cacheShare > 1 ||
+    batchShare < 0 ||
+    batchShare > 1
+  ) {
+    return null
+  }
 
   const originalInput = (requests * inputTokens * model.input) / 1_000_000
   const originalOutput = (requests * outputTokens * model.output) / 1_000_000
 
-  const cacheSavings = model.cachedInput !== null
-    ? originalInput * cacheShare * (1 - model.cachedInput / model.input)
-    : 0
+  const cacheSavings =
+    model.cachedInput !== null
+      ? originalInput * cacheShare * (1 - model.cachedInput / model.input)
+      : 0
 
   const inputAfterCache = originalInput - cacheSavings
   const batchInputSavings = inputAfterCache * batchShare * model.batchDiscount
   const batchOutputSavings = originalOutput * batchShare * model.batchDiscount
 
-  return inputAfterCache - batchInputSavings + originalOutput - batchOutputSavings
+  const total =
+    inputAfterCache -
+    batchInputSavings +
+    originalOutput -
+    batchOutputSavings
+
+  return Number.isFinite(total) ? Math.max(0, total) : null
 }
 
 function getModelRecommendations(workload: Workload): ModelOption[] {
   const candidates: ModelOption[] = []
 
   Object.entries(pricingCatalog).forEach(([provider, models]) => {
-    models.forEach((model, index) => {
-      if (workload.quality === 'must_stay_frontier' && index !== 0) return
+    models.forEach(model => {
+      if (!isTierAllowed(workload.quality, model.tier)) return
 
       const monthlyCost = calculateModelCost(workload, model)
       if (monthlyCost === null) return
 
-      candidates.push({ provider, model: model.name, monthlyCost })
+      candidates.push({
+        provider,
+        model: model.name,
+        monthlyCost,
+        tier: model.tier,
+      })
     })
   })
 
@@ -249,7 +312,11 @@ export function calculateWorkload(workload: Workload): Calculation {
     model => model.name === workload.model,
   )
 
-  if (!selectedModel || selectedModel.input === null || selectedModel.output === null) {
+  if (
+    !selectedModel ||
+    selectedModel.input === null ||
+    selectedModel.output === null
+  ) {
     return {
       workload,
       inputCost: null,
@@ -261,7 +328,8 @@ export function calculateWorkload(workload: Workload): Calculation {
       recommendation: null,
       alternatives: [],
       recommendationSavings: 0,
-      recommendationReason: 'A recommendation cannot be calculated until pricing is available.',
+      recommendationReason:
+        'A recommendation cannot be calculated until a supported model with pricing is selected.',
       routingModel: null,
       routingSavings: 0,
       routedCost: 0,
@@ -270,19 +338,22 @@ export function calculateWorkload(workload: Workload): Calculation {
     }
   }
 
-  const requests = Number(workload.requests)
-  const inputTokens = Number(workload.inputTokens)
-  const outputTokens = Number(workload.outputTokens)
-  const cacheShare = Number(workload.cacheShare) / 100
-  const batchShare = Number(workload.batchShare) / 100
+  const {
+    requests,
+    inputTokens,
+    outputTokens,
+    cacheShare,
+    batchShare,
+  } = getWorkloadNumbers(workload)
 
   const originalInputCost = (requests * inputTokens * selectedModel.input) / 1_000_000
   const originalOutputCost = (requests * outputTokens * selectedModel.output) / 1_000_000
   const originalCost = originalInputCost + originalOutputCost
 
-  const cacheSavings = selectedModel.cachedInput !== null
-    ? originalInputCost * cacheShare * (1 - selectedModel.cachedInput / selectedModel.input)
-    : 0
+  const cacheSavings =
+    selectedModel.cachedInput !== null
+      ? originalInputCost * cacheShare * (1 - selectedModel.cachedInput / selectedModel.input)
+      : 0
 
   const inputAfterCache = originalInputCost - cacheSavings
   const inputBatchSavings = inputAfterCache * batchShare * selectedModel.batchDiscount
@@ -295,21 +366,21 @@ export function calculateWorkload(workload: Workload): Calculation {
 
   const alternatives = getModelRecommendations(workload)
 
-  const recommendation = alternatives.find(
-    option => option.provider !== workload.provider || option.model !== workload.model,
-  ) ?? null
+  const recommendation =
+    alternatives
+      .filter(option => !(option.provider === workload.provider && option.model === workload.model))
+      .filter(option => option.monthlyCost < totalCost)
+      .sort((a, b) => a.monthlyCost - b.monthlyCost)[0] ?? null
 
   const recommendationSavings = recommendation
-    ? Math.max(0, totalCost - recommendation.monthlyCost)
+    ? totalCost - recommendation.monthlyCost
     : 0
 
   const recommendationReason = recommendation
-    ? 'This option has a lower estimated token cost. Test it against your current model to confirm that its quality is sufficient.'
-    : 'The current model is already the lowest-priced option in the available comparison.'
+    ? 'This model has a lower estimated token cost while meeting the selected tier requirement. Test its output quality and latency before switching.'
+    : 'No lower-priced eligible alternative is available for the selected quality requirement.'
 
-  // Smart routing: send the selected percentage of traffic to the cheapest
-  // different priced model, and keep the rest on the current model.
-  const routingCandidate = Object.entries(pricingCatalog)
+  const routingCandidates = Object.entries(pricingCatalog)
     .flatMap(([provider, models]) =>
       models.map(model => ({
         provider,
@@ -317,31 +388,36 @@ export function calculateWorkload(workload: Workload): Calculation {
         monthlyCost: calculateModelCost(workload, model),
       })),
     )
-    .filter(option =>
-      option.monthlyCost !== null &&
-      (option.provider !== workload.provider || option.model.name !== workload.model),
-    )
-    .sort((a, b) => (a.monthlyCost ?? Infinity) - (b.monthlyCost ?? Infinity))[0]
+    .filter(option => {
+      if (option.monthlyCost === null) return false
 
+      if (option.provider === workload.provider && option.model.name === workload.model) {
+        return false
+      }
+
+      return isTierAllowed(workload.quality, option.model.tier)
+    })
+    .sort((a, b) => (a.monthlyCost ?? Infinity) - (b.monthlyCost ?? Infinity))
+
+  const routingCandidate = routingCandidates[0]
   const routingShare = Number(workload.routingShare) / 100
 
-  const routingModel: ModelOption | null = routingCandidate?.monthlyCost !== null &&
+  const routingModel: ModelOption | null =
+    routingCandidate?.monthlyCost !== null &&
     routingCandidate?.monthlyCost !== undefined
-    ? {
-        provider: routingCandidate.provider,
-        model: routingCandidate.model.name,
-        monthlyCost: routingCandidate.monthlyCost,
-      }
-    : null
+      ? {
+          provider: routingCandidate.provider,
+          model: routingCandidate.model.name,
+          monthlyCost: routingCandidate.monthlyCost,
+          tier: routingCandidate.model.tier,
+        }
+      : null
 
   const routedCost = routingModel
     ? totalCost * (1 - routingShare) + routingModel.monthlyCost * routingShare
     : totalCost
 
   const routingSavings = Math.max(0, totalCost - routedCost)
-
-  // Meterline committed capacity discount is applied after routing.
-  // It is not added to cache or batch savings a second time.
   const capacitySavings = workload.committedCapacity ? routedCost * 0.2 : 0
   const finalOptimizedCost = Math.max(0, routedCost - capacitySavings)
 
@@ -365,7 +441,11 @@ export function calculateWorkload(workload: Workload): Calculation {
   }
 }
 
-function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
+function WorkloadForm({
+  aiWorkload,
+}: {
+  aiWorkload: AIWorkloadData | null
+}) {
   const [workloads, setWorkloads] = useState<Workload[]>(loadSavedWorkloads)
   const [showResults, setShowResults] = useState(false)
 
@@ -386,7 +466,9 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
     }
 
     const normalizedProvider = aiWorkload.provider.trim().toLowerCase()
-    const requestedProvider = providerAliases[normalizedProvider] ??
+
+    const requestedProvider =
+      providerAliases[normalizedProvider] ??
       providers.find(provider => provider.toLowerCase() === normalizedProvider)
 
     if (!requestedProvider || !pricingCatalog[requestedProvider]) {
@@ -395,30 +477,53 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
     }
 
     const availableModels = pricingCatalog[requestedProvider]
-    const matchedModel = availableModels.find(
-      item => item.name.toLowerCase() === aiWorkload.model.trim().toLowerCase(),
+
+    const detectedModel = aiWorkload.model
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '')
+
+    const matchedModel = availableModels.find(item => {
+      const catalogModel = item.name.toLowerCase().replace(/[^a-z0-9]/g, '')
+
+      return (
+        detectedModel === catalogModel ||
+        (detectedModel.length >= 4 && catalogModel.startsWith(detectedModel))
+      )
+    })
+
+    const fallbackModel = availableModels.find(
+      item => item.input !== null && item.output !== null,
     )
+
+    const selectedModel = matchedModel ?? fallbackModel
 
     setWorkloads(current => {
       const firstWorkload = current[0] ?? createWorkload(1)
 
-      return [{
-        ...firstWorkload,
-        provider: requestedProvider,
-        model: matchedModel?.name ??
-          (firstWorkload.provider === requestedProvider ? firstWorkload.model : availableModels[0].name),
-        requests: aiWorkload.monthlyRequests || firstWorkload.requests,
-        inputTokens: aiWorkload.inputTokens || firstWorkload.inputTokens,
-        outputTokens: aiWorkload.outputTokens || firstWorkload.outputTokens,
-        task: normalizeTask(aiWorkload.task),
-        quality: normalizeQuality(aiWorkload.quality),
-        cacheShare: aiWorkload.cacheShare || firstWorkload.cacheShare,
-        batchShare: aiWorkload.batchShare || firstWorkload.batchShare,
-      }, ...current.slice(1)]
+      return [
+        {
+          ...firstWorkload,
+          provider: requestedProvider,
+          model: selectedModel?.name ?? '',
+          requests: aiWorkload.monthlyRequests || firstWorkload.requests,
+          inputTokens: aiWorkload.inputTokens || firstWorkload.inputTokens,
+          outputTokens: aiWorkload.outputTokens || firstWorkload.outputTokens,
+          task: normalizeTask(aiWorkload.task),
+          quality: normalizeQuality(aiWorkload.quality),
+          cacheShare: aiWorkload.cacheShare || firstWorkload.cacheShare,
+          batchShare: aiWorkload.batchShare || firstWorkload.batchShare,
+          routingShare: aiWorkload.routingShare || firstWorkload.routingShare,
+        },
+        ...current.slice(1),
+      ]
     })
 
-    if (aiWorkload.model.trim() && !matchedModel) {
-      alert(`Model "${aiWorkload.model}" was not an exact match. Please verify the selected model.`)
+    if (!matchedModel) {
+      console.warn(
+        'Detected model did not exactly match the catalog. Fallback selected:',
+        selectedModel?.name,
+      )
     }
 
     setShowResults(false)
@@ -432,22 +537,33 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
     }
   }, [workloads])
 
-  function updateWorkload(id: number, field: keyof Workload, value: string | boolean) {
+  function updateWorkload(
+    id: number,
+    field: keyof Workload,
+    value: string | boolean,
+  ) {
     setWorkloads(current =>
       current.map(workload =>
         workload.id === id ? { ...workload, [field]: value } : workload,
       ),
     )
+
     setShowResults(false)
   }
 
   function changeProvider(id: number, provider: string) {
-    const firstModel = pricingCatalog[provider][0].name
+    const firstPricedModel = pricingCatalog[provider].find(
+      model => model.input !== null && model.output !== null,
+    )
+
     setWorkloads(current =>
       current.map(workload =>
-        workload.id === id ? { ...workload, provider, model: firstModel } : workload,
+        workload.id === id
+          ? { ...workload, provider, model: firstPricedModel?.name ?? '' }
+          : workload,
       ),
     )
+
     setShowResults(false)
   }
 
@@ -478,28 +594,44 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
       const batch = Number(workload.batchShare)
       const routing = Number(workload.routingShare)
 
+      const selectedModel = pricingCatalog[workload.provider]?.find(
+        model => model.name === workload.model,
+      )
+
       return (
+        !selectedModel ||
+        selectedModel.input === null ||
+        selectedModel.output === null ||
         !Number.isFinite(requests) ||
         !Number.isFinite(input) ||
         !Number.isFinite(output) ||
         !Number.isFinite(cache) ||
         !Number.isFinite(batch) ||
         !Number.isFinite(routing) ||
+        !Number.isInteger(requests) ||
+        !Number.isInteger(input) ||
+        !Number.isInteger(output) ||
         requests < 1 ||
         input < 0 ||
         output < 0 ||
-        cache < 0 || cache > 100 ||
-        batch < 0 || batch > 100 ||
-        routing < 0 || routing > 100
+        cache < 0 ||
+        cache > 100 ||
+        batch < 0 ||
+        batch > 100 ||
+        routing < 0 ||
+        routing > 100
       )
     })
 
     if (invalid) {
-      alert('Please enter valid values. Requests must be at least 1, tokens cannot be negative, and percentages must be between 0 and 100.')
+      alert(
+        'Please select a model with available pricing. Requests must be whole numbers of at least 1, tokens cannot be negative, and percentages must be between 0 and 100.',
+      )
       return
     }
 
     setShowResults(true)
+
     window.setTimeout(() => {
       document.getElementById('cost-results')?.scrollIntoView({
         behavior: 'smooth',
@@ -511,14 +643,48 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
   const results = workloads.map(calculateWorkload)
   const pricedResults = results.filter(result => result.totalCost !== null)
 
-  const totalMonthlyCost = pricedResults.reduce((sum, result) => sum + (result.totalCost ?? 0), 0)
-  const originalMonthlyCost = pricedResults.reduce((sum, result) => sum + (result.originalCost ?? 0), 0)
-  const totalCacheSavings = pricedResults.reduce((sum, result) => sum + result.cacheSavings, 0)
-  const totalBatchSavings = pricedResults.reduce((sum, result) => sum + result.batchSavings, 0)
-  const totalRoutingSavings = pricedResults.reduce((sum, result) => sum + result.routingSavings, 0)
-  const totalCapacitySavings = pricedResults.reduce((sum, result) => sum + result.capacitySavings, 0)
-  const totalFinalCost = pricedResults.reduce((sum, result) => sum + result.finalOptimizedCost, 0)
+  const totalMonthlyCost = pricedResults.reduce(
+    (sum, result) => sum + (result.totalCost ?? 0),
+    0,
+  )
+
+  const originalMonthlyCost = pricedResults.reduce(
+    (sum, result) => sum + (result.originalCost ?? 0),
+    0,
+  )
+
+  const totalCacheSavings = pricedResults.reduce(
+    (sum, result) => sum + result.cacheSavings,
+    0,
+  )
+
+  const totalBatchSavings = pricedResults.reduce(
+    (sum, result) => sum + result.batchSavings,
+    0,
+  )
+
+  const totalRoutingSavings = pricedResults.reduce(
+    (sum, result) => sum + result.routingSavings,
+    0,
+  )
+
+  const totalCapacitySavings = pricedResults.reduce(
+    (sum, result) => sum + result.capacitySavings,
+    0,
+  )
+
+  const totalFinalCost = pricedResults.reduce(
+    (sum, result) => sum + result.finalOptimizedCost,
+    0,
+  )
+
   const totalOptimizationSavings = Math.max(0, totalMonthlyCost - totalFinalCost)
+
+  const totalRecommendationSavings = pricedResults.reduce(
+    (sum, result) => sum + result.recommendationSavings,
+    0,
+  )
+
   const hasUnpricedModels = pricedResults.length !== results.length
 
   return (
@@ -535,6 +701,7 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
             <h3>Your workloads</h3>
             <p>Add one or more AI workloads for analysis.</p>
           </div>
+
           <span className="workload-count">
             {workloads.length} {workloads.length === 1 ? 'Workload' : 'Workloads'}
           </span>
@@ -549,7 +716,11 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
               </div>
 
               {workloads.length > 1 && (
-                <button type="button" className="remove-button" onClick={() => removeWorkload(workload.id)}>
+                <button
+                  type="button"
+                  className="remove-button"
+                  onClick={() => removeWorkload(workload.id)}
+                >
                   <span>×</span> Remove
                 </button>
               )}
@@ -558,17 +729,32 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
             <div className="workload-fields">
               <label>
                 <span>AI Provider</span>
-                <select value={workload.provider} onChange={event => changeProvider(workload.id, event.target.value)}>
-                  {providers.map(provider => <option key={provider} value={provider}>{provider}</option>)}
+                <select
+                  value={workload.provider}
+                  onChange={event => changeProvider(workload.id, event.target.value)}
+                >
+                  {providers.map(provider => (
+                    <option key={provider} value={provider}>{provider}</option>
+                  ))}
                 </select>
               </label>
 
               <label>
                 <span>AI Model</span>
-                <select value={workload.model} onChange={event => updateWorkload(workload.id, 'model', event.target.value)}>
+                <select
+                  required
+                  value={workload.model}
+                  onChange={event => updateWorkload(workload.id, 'model', event.target.value)}
+                >
+                  <option value="">Select a supported model</option>
                   {pricingCatalog[workload.provider].map(model => (
-                    <option key={model.name} value={model.name}>
-                      {model.name}{model.input === null ? ' (Pricing unavailable)' : ''}
+                    <option
+                      key={model.name}
+                      value={model.name}
+                      disabled={model.input === null || model.output === null}
+                    >
+                      {model.name}
+                      {model.input === null || model.output === null ? ' (Pricing unavailable)' : ''}
                     </option>
                   ))}
                 </select>
@@ -576,47 +762,108 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
 
               <label>
                 <span>Monthly Requests</span>
-                <input type="number" min="1" step="1" required value={workload.requests} onChange={event => updateWorkload(workload.id, 'requests', event.target.value)} placeholder="e.g. 10000" />
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  required
+                  value={workload.requests}
+                  onChange={event => updateWorkload(workload.id, 'requests', event.target.value)}
+                  placeholder="e.g. 10000"
+                />
               </label>
 
               <label>
                 <span>Average Input Tokens</span>
-                <input type="number" min="0" step="1" required value={workload.inputTokens} onChange={event => updateWorkload(workload.id, 'inputTokens', event.target.value)} placeholder="e.g. 1000" />
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  value={workload.inputTokens}
+                  onChange={event => updateWorkload(workload.id, 'inputTokens', event.target.value)}
+                  placeholder="e.g. 1000"
+                />
               </label>
 
               <label>
                 <span>Average Output Tokens</span>
-                <input type="number" min="0" step="1" required value={workload.outputTokens} onChange={event => updateWorkload(workload.id, 'outputTokens', event.target.value)} placeholder="e.g. 500" />
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  value={workload.outputTokens}
+                  onChange={event => updateWorkload(workload.id, 'outputTokens', event.target.value)}
+                  placeholder="e.g. 500"
+                />
               </label>
 
               <label>
                 <span>Task Type</span>
-                <select value={workload.task} onChange={event => updateWorkload(workload.id, 'task', event.target.value)}>
-                  {TASK_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+                <select
+                  value={workload.task}
+                  onChange={event => updateWorkload(workload.id, 'task', event.target.value)}
+                >
+                  {TASK_OPTIONS.map(option => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
                 </select>
               </label>
 
               <label>
                 <span>Quality Requirement</span>
-                <select value={workload.quality} onChange={event => updateWorkload(workload.id, 'quality', event.target.value)}>
-                  {QUALITY_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+                <select
+                  value={workload.quality}
+                  onChange={event => updateWorkload(workload.id, 'quality', event.target.value)}
+                >
+                  {QUALITY_OPTIONS.map(option => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
                 </select>
               </label>
 
               <label>
                 <span>Repeated-Prefix Share (%)</span>
-                <input type="number" min="0" max="100" step="1" required value={workload.cacheShare} onChange={event => updateWorkload(workload.id, 'cacheShare', event.target.value)} placeholder="0" />
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  required
+                  value={workload.cacheShare}
+                  onChange={event => updateWorkload(workload.id, 'cacheShare', event.target.value)}
+                  placeholder="0"
+                />
               </label>
 
               <label>
                 <span>Batch-Eligible Share (%)</span>
-                <input type="number" min="0" max="100" step="1" required value={workload.batchShare} onChange={event => updateWorkload(workload.id, 'batchShare', event.target.value)} placeholder="0" />
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  required
+                  value={workload.batchShare}
+                  onChange={event => updateWorkload(workload.id, 'batchShare', event.target.value)}
+                  placeholder="0"
+                />
               </label>
 
               <label>
                 <span>Smart Routing Share (%)</span>
-                <input type="number" min="0" max="100" step="1" required value={workload.routingShare} onChange={event => updateWorkload(workload.id, 'routingShare', event.target.value)} placeholder="30" />
-                <small>Percentage of traffic routed to a lower-cost model.</small>
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  required
+                  value={workload.routingShare}
+                  onChange={event => updateWorkload(workload.id, 'routingShare', event.target.value)}
+                  placeholder="30"
+                />
+                <small>Percentage of traffic routed to another eligible model.</small>
               </label>
             </div>
 
@@ -640,7 +887,9 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
 
         <div className="form-footer">
           <div><span className="secure-dot" /> Prices are in USD per 1 million tokens.</div>
-          <button type="submit" className="analyze-button">Calculate Monthly Cost <span>→</span></button>
+          <button type="submit" className="analyze-button">
+            Calculate Monthly Cost <span>→</span>
+          </button>
         </div>
       </form>
 
@@ -670,18 +919,20 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
               <div>
                 <span className="line-number">SMART ROUTING</span>
                 <h3>Route suitable traffic to lower-cost models</h3>
-                <p>Routing estimates use the selected routing percentage and the lowest-priced different model in the current catalog.</p>
+                <p>Routing estimates use the selected routing percentage and the lowest-priced different model that meets the selected quality requirement.</p>
               </div>
             </div>
+
             <div className="result-cost-grid">
               <div><span>Routing Savings</span><h3 className="result-total">{formatCurrency(totalRoutingSavings)}</h3></div>
               <div><span>Committed Capacity Savings</span><h3 className="result-total">{formatCurrency(totalCapacitySavings)}</h3></div>
               <div><span>Final Estimated Monthly Cost</span><h3 className="result-total">{formatCurrency(totalFinalCost)}</h3></div>
               <div><span>Total Additional Savings</span><h3 className="result-total">{formatCurrency(totalOptimizationSavings)}</h3></div>
             </div>
+
             <p className="calculation-note">
               Annualized additional savings: {formatCurrency(totalOptimizationSavings * 12)}.
-              These estimates assume the selected routing share can safely use the suggested lower-cost model.
+              These estimates assume the selected routing share can safely use the suggested eligible model.
             </p>
           </div>
 
@@ -693,11 +944,16 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
                 <p>Price-based model alternatives. Validate quality and latency before production use.</p>
               </div>
             </div>
+
             <div className="result-cost-grid">
-              <div><span>Potential Monthly Savings</span><h3 className="result-total">{formatCurrency(pricedResults.reduce((sum, result) => sum + result.recommendationSavings, 0))}</h3></div>
-              <div><span>Potential Annual Savings</span><h3 className="result-total">{formatCurrency(pricedResults.reduce((sum, result) => sum + result.recommendationSavings, 0) * 12)}</h3></div>
+              <div><span>Potential Monthly Savings</span><h3 className="result-total">{formatCurrency(totalRecommendationSavings)}</h3></div>
+              <div><span>Potential Annual Savings</span><h3 className="result-total">{formatCurrency(totalRecommendationSavings * 12)}</h3></div>
             </div>
-            <p className="calculation-note">Model downgrade savings are shown separately from routing and committed-capacity savings. Do not add these separate scenarios together unless they are implemented as one tested plan.</p>
+
+            <p className="calculation-note">
+              Model downgrade savings are shown separately from routing and committed-capacity savings.
+              Do not add these separate scenarios together unless they are implemented as one tested plan.
+            </p>
           </div>
 
           {results.map((result, index) => (
@@ -706,8 +962,9 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
                 <div>
                   <span className="line-number">WORKLOAD {String(index + 1).padStart(2, '0')}</span>
                   <h3>{result.workload.provider}</h3>
-                  <p>{result.workload.model}</p>
+                  <p>{result.workload.model || 'No supported model selected'}</p>
                 </div>
+
                 <span className="result-model-tag">
                   {QUALITY_OPTIONS.find(option => option.value === result.workload.quality)?.label ?? result.workload.quality}
                 </span>
@@ -735,7 +992,7 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
                         <p>Estimated cost after routing: {formatCurrency(result.routedCost)}</p>
                       </>
                     ) : (
-                      <p>No different priced model is available for routing comparison.</p>
+                      <p>No different eligible priced model is available for routing comparison.</p>
                     )}
                   </div>
 
@@ -755,22 +1012,29 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
                         <p>Estimated monthly savings: {formatCurrency(result.recommendationSavings)}</p>
                         <p>{result.recommendationReason}</p>
                       </>
-                    ) : <p>{result.recommendationReason}</p>}
+                    ) : (
+                      <p>{result.recommendationReason}</p>
+                    )}
                   </div>
 
                   <div className="calculation-note">
                     <strong>Top priced model options</strong>
-                    {result.alternatives.length > 0 ? result.alternatives.map((option, optionIndex) => (
-                      <p key={`${option.provider}-${option.model}`}>
-                        {optionIndex + 1}. {option.provider} — {option.model}: {formatCurrency(option.monthlyCost)}
-                        {option.model === result.workload.model && option.provider === result.workload.provider ? ' (Current model)' : ''}
-                      </p>
-                    )) : <p>No priced alternatives are available.</p>}
+                    {result.alternatives.length > 0 ? (
+                      result.alternatives.map((option, optionIndex) => (
+                        <p key={`${option.provider}-${option.model}`}>
+                          {optionIndex + 1}. {option.provider} — {option.model}: {formatCurrency(option.monthlyCost)}
+                          {option.model === result.workload.model && option.provider === result.workload.provider ? ' (Current model)' : ''}
+                        </p>
+                      ))
+                    ) : (
+                      <p>No priced alternatives are available.</p>
+                    )}
                   </div>
                 </>
               ) : (
                 <p className="pricing-warning">
-                  Pricing is not available for this model in the current catalog. This workload is excluded from the total. Check the provider's current pricing before using it.
+                  Pricing is not available for this model in the current catalog, or no supported model has been selected.
+                  This workload is excluded from the total. Select a supported model with available pricing.
                 </p>
               )}
             </div>
@@ -785,13 +1049,15 @@ function WorkloadForm({ aiWorkload }: { aiWorkload: AIWorkloadData | null }) {
           <div className="calculation-note">
             <strong>Calculation notes</strong>
             <p>Input and output costs use the configured price per one million tokens.</p>
-            <p>Cache savings apply to the repeated-prefix share of input tokens where a cached-input rate is available.</p>
+            <p>Cache savings apply to the repeated-prefix share of input tokens where a cached-input rate is available. Actual cache writes, cache-hit rates, and cache duration can change costs.</p>
             <p>Batch savings apply to the batch-eligible share after cache savings are calculated.</p>
-            <p>Smart routing is a scenario estimate: the chosen traffic percentage is priced using the cheapest different priced model in the catalog. It does not automatically route live API requests.</p>
-            <p>Meterline committed capacity applies a flat 20% discount to the remaining estimated cost after cache, batch, and routing. This is an assumption from the assignment brief, not a provider quote or confirmed contract.</p>
-            <p>Model recommendations and routing are price-based. The quality filter is a catalog-order assumption, not a verified benchmark ranking. Validate models using task-specific evaluations.</p>
+            <p>Batch discounts are only applied to models where a batch discount is configured in the catalog.</p>
+            <p>Smart routing is a scenario estimate. The selected traffic percentage is priced using the cheapest different eligible model in the catalog. It does not automatically route live API requests.</p>
+            <p>Meterline committed capacity applies a flat 20% discount to the remaining estimated cost after cache, batch, and routing. This is an assignment assumption, not a provider quote or confirmed contract.</p>
+            <p>Model recommendations use the configured frontier, balanced, and efficient tiers. These are indicative product classifications, not verified benchmark rankings. Validate models using task-specific evaluations.</p>
+            <p>DeepSeek estimates use the configured peak rates. Actual prices may vary with provider pricing periods and policies.</p>
             <p>Self-hosted infrastructure costs, taxes, and other provider fees are not included.</p>
-            <p>Prices are estimates in USD. Verify provider prices and model availability before making purchasing decisions.</p>
+            <p>Prices are estimates in USD per million tokens. Verify provider prices and model availability before making purchasing decisions.</p>
           </div>
 
           <button

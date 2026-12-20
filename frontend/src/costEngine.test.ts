@@ -49,6 +49,7 @@ describe('TokenWise Cost Engine', () => {
       output: null,
       cachedInput: null,
       batchDiscount: 0,
+      tier: 'efficient',
     })
     expect(result).toBeNull()
   })

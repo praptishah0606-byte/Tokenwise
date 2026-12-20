@@ -40,30 +40,44 @@ app.post('/api/parse-workload', (req, res) => {
     let provider = '';
     let model = '';
 
+    // Provider and model detection
     if (text.includes('openai') || text.includes('gpt')) {
       provider = 'OpenAI';
-      model = description.match(/gpt[-\w.]+/i)?.[0] || '';
+
+      const modelMatch = description.match(
+        /\b(GPT[- ]?\d+(?:\.\d+)?\s+Astra)\b/i
+      );
+
+      model = modelMatch?.[1] ||
+        description.match(/\bGPT[-\w.]+/i)?.[0] || '';
+
     } else if (text.includes('anthropic') || text.includes('claude')) {
       provider = 'Anthropic';
-      model = description.match(/claude[-\w. ]*/i)?.[0]?.trim() || '';
+      model = description.match(/Claude[\w. -]*/i)?.[0]?.trim() || '';
+
     } else if (text.includes('gemini') || text.includes('google')) {
       provider = 'Google Gemini';
-      model = description.match(/gemini[-\w.]+/i)?.[0] || '';
+      model = description.match(/Gemini[-\w. ]+/i)?.[0]?.trim() || '';
+
     } else if (text.includes('mistral')) {
       provider = 'Mistral';
-      model = description.match(/mistral[-\w.]+/i)?.[0] || '';
+      model = description.match(/Mistral[-\w. ]+/i)?.[0]?.trim() || '';
+
     } else if (text.includes('deepseek')) {
       provider = 'DeepSeek';
-      model = description.match(/deepseek[-\w.]+/i)?.[0] || '';
+      model = description.match(/DeepSeek[-\w. ]+/i)?.[0]?.trim() || '';
+
     } else if (text.includes('hosted open-weight')) {
       provider = 'Hosted Open-Weight';
     }
 
+    // Monthly requests
     const monthlyRequests = extractNumber(text, [
-      /([\d,]+)\s*(?:requests|request)\s*(?:per|a|each)?\s*month/,
-      /([\d,]+)\s*(?:monthly requests)/
+      /([\d,]+)\s*(?:customer support chat )?requests?\s*(?:every|per|a|each)\s*month/,
+      /([\d,]+)\s*monthly requests?/
     ]);
 
+    // Input and output tokens
     const inputTokens = extractNumber(text, [
       /([\d,]+)\s*input tokens?/,
       /([\d,]+)\s*(?:tokens?)\s*(?:of)?\s*input/
@@ -74,16 +88,26 @@ app.post('/api/parse-workload', (req, res) => {
       /([\d,]+)\s*(?:tokens?)\s*(?:of)?\s*output/
     ]);
 
+    // Prompt caching percentage
     const cacheShare = extractNumber(text, [
-      /([\d.]+)\s*%\s*(?:repeated[- ]prefix|cache)/,
-      /(?:repeated[- ]prefix|cache)[^0-9]{0,20}([\d.]+)\s*%/
+      /([\d.]+)\s*%\s*(?:of\s+)?(?:input prompts?|prompts?|repeated instructions|repeated[- ]prefix|cache)/,
+      /(?:repeated instructions|repeated[- ]prefix|cache)[^0-9]{0,30}([\d.]+)\s*%/
     ]);
 
+    // Batch processing percentage
     const batchShare = extractNumber(text, [
-      /([\d.]+)\s*%\s*(?:batch[- ]eligible|batch)/,
-      /(?:batch[- ]eligible|batch)[^0-9]{0,20}([\d.]+)\s*%/
+      /([\d.]+)\s*%\s*(?:of\s+)?(?:requests?|workloads?)[^.]*batch/,
+      /([\d.]+)\s*%\s*batch(?:[- ]eligible)?/,
+      /batch(?:[- ]eligible)?[^0-9]{0,30}([\d.]+)\s*%/
     ]);
 
+    // Smart routing percentage
+    const routingShare = extractNumber(text, [
+      /([\d.]+)\s*%\s*(?:of\s+)?(?:suitable\s+)?requests?[^.]*route/,
+      /route[^0-9]{0,30}([\d.]+)\s*%/
+    ]);
+
+    // Task detection
     let task = 'General text generation';
 
     if (text.includes('customer support') || text.includes('support')) {
@@ -98,9 +122,12 @@ app.post('/api/parse-workload', (req, res) => {
       task = 'Reasoning and analysis';
     }
 
+    // Quality detection
     let quality = 'Balanced';
 
-    if (text.includes('high quality') || text.includes('highest quality')) {
+    if (text.includes('good enough')) {
+      quality = 'Good enough';
+    } else if (text.includes('high quality') || text.includes('highest quality')) {
       quality = 'High quality';
     } else if (text.includes('cost optimized') || text.includes('low cost')) {
       quality = 'Cost optimized';
@@ -117,7 +144,8 @@ app.post('/api/parse-workload', (req, res) => {
         task,
         quality,
         cacheShare,
-        batchShare
+        batchShare,
+        routingShare
       }
     });
 
