@@ -2,9 +2,9 @@
 
 ## 1. Overview
 
-TokenWise is an LLM Cost Optimizer that helps businesses estimate their monthly AI API expenses and identify possible cost-saving opportunities.
+TokenWise is an LLM Cost Optimizer designed for developers, founders, and businesses that want to understand and reduce their AI API expenses.
 
-The application uses a React + TypeScript frontend and a Node.js + Express backend.
+The application uses a React and TypeScript frontend with a Node.js and Express backend. OpenAI is used only for natural-language workload extraction. All cost calculations and optimization recommendations use deterministic TypeScript logic.
 
 ## 2. Technology Stack
 
@@ -13,102 +13,119 @@ The application uses a React + TypeScript frontend and a Node.js + Express backe
 | Frontend | React | User interface |
 | Language | TypeScript | Type safety |
 | Build Tool | Vite | Frontend development |
-| Styling | CSS | User interface design |
+| Styling | CSS | User interface |
 | Backend | Node.js | Server runtime |
 | API Framework | Express.js | Backend API |
-| Testing | Vitest | Automated testing |
+| AI Integration | OpenAI API | Workload extraction |
+| Testing | Vitest | Automated tests |
 
-## 3. System Architecture Diagram
+## 3. System Architecture
 
 ```mermaid
 flowchart TD
     A[User] --> B[React Frontend]
     B --> C[Workload Input]
-    C --> D[API Request]
+    C --> D[Plain English Analyzer]
     D --> E[Express Backend]
-    E --> F[Request Processing]
-    F --> G[Cost Calculation]
-    G --> H[Optimization Results]
-    H --> B
-    B --> I[Results Dashboard]
+    E --> F[OpenAI Responses API]
+    F --> G[Structured JSON Output]
+    G --> H[Schema Validation]
+    H --> I[Editable Review Form]
+    I --> J[Deterministic Cost Engine]
+    J --> K[Optimization Results]
+    K --> B
 ```
 
 ## 4. Data Flow: Plain English to Final Report
 
-The planned AI intake workflow is:
+1. The user enters an LLM workload description in plain English.
+2. The React frontend sends the description to the backend using POST `/api/parse-workload`.
+3. Express validates the request and applies input-length and request limits.
+4. The backend sends the description to the OpenAI Responses API.
+5. OpenAI extracts provider, model, request volume, token counts, task type, quality preference, and optimization percentages.
+6. The response is generated using a strict JSON Schema.
+7. The backend validates the returned data before sending it to the frontend.
+8. The user reviews and edits the extracted workload details.
+9. The deterministic cost engine calculates current cost and potential savings.
+10. The results interface presents cost comparisons and optimization recommendations.
 
-1. User enters a workload description in plain English.
-2. The frontend sends the input to the backend.
-3. The backend sends the description to an LLM service when configured.
-4. The LLM returns structured workload information.
-5. The backend validates the generated output against the expected schema.
-6. The user reviews and edits the extracted workload details.
-7. The cost engine calculates estimated current and optimized costs.
-8. The application displays cost comparisons and potential savings.
+If AI processing is unavailable or returns invalid data, the application provides an error response so the user can continue through the manual workload form.
 
-If AI processing is unavailable, the user should be able to enter workload details manually.
+## 5. Deterministic Cost Engine
 
-## 5. Cost Optimization Process
+The cost engine does not use an LLM for mathematical calculations.
 
-The cost engine considers the following optimization methods:
+It evaluates:
 
-- Model selection and downgrade recommendations.
-- Prompt caching.
-- Batch processing.
-- Smart model routing.
-- Committed capacity discounts.
+- Current monthly model cost.
+- Alternative model recommendations.
+- Prompt caching savings.
+- Batch processing savings.
+- Smart model routing savings.
+- Committed capacity discount assumptions.
 
-Each optimization must be calculated carefully to avoid counting the same savings more than once.
+Optimization calculations are implemented in TypeScript and covered by automated unit tests.
+
+The application applies optimization levers in a defined order to reduce double-counting.
 
 ## 6. LLM Cost and Latency Management
 
-Planned controls include:
+The current backend uses the following controls:
 
-- Keeping LLM API keys on the server side.
-- Limiting input length.
-- Validating LLM responses.
-- Using structured JSON output.
-- Applying request timeouts.
-- Limiting daily API usage and cost.
-- Providing manual input as a fallback.
+- API keys are stored in backend environment variables.
+- Input descriptions are limited to 2,000 characters.
+- JSON request bodies are limited to 12 KB.
+- OpenAI requests have a 20-second timeout.
+- Automatic retries are disabled.
+- Output is validated against a strict schema.
+- Per-IP requests are rate limited.
+- Daily AI requests have a configurable limit, defaulting to 200.
+- Manual workload entry remains available if AI processing fails.
 
-LLM cost and response time will be monitored as the integration is implemented.
+The current daily request counter is stored in server memory and resets when the server restarts. It is a request-count limit, not a guaranteed dollar-denominated $5 daily spend cap. Production deployment needs persistent usage tracking and provider-side spending controls.
 
 ## 7. Scaling to 10,000 Reports Per Day
 
-The application can be scaled using the following planned improvements:
+Future improvements for production scale:
 
-1. Deploy frontend and backend separately.
-2. Use a managed database for report and lead storage.
-3. Add caching for repeated requests.
-4. Use a queue for long-running report generation.
-5. Apply API rate limiting.
-6. Monitor server performance and LLM usage.
-7. Add horizontal backend scaling when required.
+1. Deploy the frontend and backend separately.
+2. Use a managed database for leads and saved reports.
+3. Add distributed rate limiting and persistent usage tracking.
+4. Introduce background queues for long-running tasks.
+5. Cache suitable repeated workload analysis requests.
+6. Monitor API latency and provider spending.
+7. Add horizontal backend scaling.
+8. Implement reliable report storage and shareable URLs.
 
-These are proposed scaling improvements, not yet verified production capabilities.
+These are proposed improvements and have not yet been load-tested.
 
 ## 8. Security Considerations
 
 - Never expose private API keys in frontend code.
-- Validate user input on the backend.
-- Apply rate limiting to API endpoints.
-- Avoid exposing email and company details in public reports.
-- Store sensitive information securely.
+- Keep OpenAI API calls on the backend.
+- Validate user input and structured model output.
+- Restrict request size and frequency.
+- Avoid logging secret values.
+- Keep provider credentials in environment variables.
+- Provide manual entry when the AI service is unavailable.
 
 ## 9. Current Implementation Status
 
 Implemented:
-- React + TypeScript frontend.
-- Node.js + Express backend.
-- Cost calculation logic.
+
+- React and TypeScript frontend.
+- Node.js and Express backend.
+- OpenAI Responses API integration.
+- Structured JSON output and validation.
+- Workload review and editing.
+- Deterministic cost calculation.
 - Automated cost engine tests.
+- Request-size, timeout, and rate-limit controls.
 
-Pending:
-- Server-side LLM integration.
-- Database integration.
-- Lead capture.
-- Shareable report URLs.
+Not yet implemented or production-verified:
+
+- Persistent lead capture and transactional email.
+- Saved reports and public shareable URLs.
 - Production deployment.
-- Production load testing.
-
+- Production-grade dollar-based API spending controls.
+- Load testing at 10,000 reports per day.
